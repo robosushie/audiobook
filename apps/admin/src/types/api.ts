@@ -126,6 +126,15 @@ export type AudiobookGenerateBody = {
   cloner_type?: "indicf5" | "chatterbox" | "habitibtts" | null;
 };
 
+export type SpeechSpeedRow = {
+  language: ReferenceLanguage | string;
+  speed: number;
+};
+
+export type SpeechSpeedList = {
+  items: SpeechSpeedRow[];
+};
+
 export type AudiobookStatus = "queued" | "processing" | "completed" | "failed";
 
 export type AudiobookRow = {

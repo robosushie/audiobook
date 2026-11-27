@@ -40,3 +40,8 @@ HABIBI_ODE_METHOD = "euler"
 HABIBI_NFE_STEP = 32
 HABIBI_CROSS_FADE_DURATION = 0.15
 HABIBI_DEFAULT_DIALECT = "UNK"
+
+# Speaking rate for synthesis. Values below 1.0 slow narration; above 1.0 speed it up.
+CLONE_SPEECH_SPEED = 0.85
+CLONE_SPEECH_SPEED_MIN = 0.5
+CLONE_SPEECH_SPEED_MAX = 1.5

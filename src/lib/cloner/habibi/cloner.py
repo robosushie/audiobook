@@ -138,7 +138,15 @@ def _load_models() -> tuple[object, object]:
     return _MODEL, _VOCODER
 
 
-def _infer(ref_path: str, ref_text: str, gen_text: str, model: object, vocoder: object) -> tuple[np.ndarray, int]:
+def _infer(
+    ref_path: str,
+    ref_text: str,
+    gen_text: str,
+    model: object,
+    vocoder: object,
+    *,
+    speed: float,
+) -> tuple[np.ndarray, int]:
     dialect_id = _dialect_id()
     use_serial_f5_batches("habibi_tts.infer.utils_infer", "f5_tts.infer.utils_infer")
     try:
@@ -153,6 +161,7 @@ def _infer(ref_path: str, ref_text: str, gen_text: str, model: object, vocoder: 
             mel_spec_type=HABIBI_MEL_SPEC_TYPE,
             nfe_step=HABIBI_NFE_STEP,
             cross_fade_duration=HABIBI_CROSS_FADE_DURATION,
+            speed=speed,
             device=_device(),
             dialect_id=dialect_id,
         )
@@ -172,6 +181,7 @@ def _infer(ref_path: str, ref_text: str, gen_text: str, model: object, vocoder: 
             mel_spec_type=HABIBI_MEL_SPEC_TYPE,
             nfe_step=HABIBI_NFE_STEP,
             cross_fade_duration=HABIBI_CROSS_FADE_DURATION,
+            speed=speed,
             device=_device(),
         )
         return np.asarray(wav, dtype=np.float32), int(sr)
@@ -199,6 +209,7 @@ class HabibiTTSCloner(VoiceCloner):
                     request.source_text,
                     model,
                     vocoder,
+                    speed=request.speed,
                 )
             except Exception as exc:
                 logger.exception("Habibi synthesis failed")

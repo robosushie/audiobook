@@ -37,15 +37,18 @@ def clone_speech_http(
     source_text: str,
     language: Language | str,
     cloner_type: ClonerType | None = None,
+    speed: float | None = None,
 ) -> CloneResult:
     """POST a reference clip and manuscript; return the synthesized WAV."""
-    data = {
+    data: dict[str, str] = {
         "reference_text": reference_text,
         "source_text": source_text,
         "language": language_slug(language),
     }
     if cloner_type is not None:
         data["cloner_type"] = cloner_type.value
+    if speed is not None:
+        data["speed"] = str(speed)
 
     timeout = httpx.Timeout(_CLONE_TIMEOUT_SECONDS, connect=10.0)
     try:

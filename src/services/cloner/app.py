@@ -9,6 +9,11 @@ from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile, s
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from src.constants.cloner import (
+    CLONE_SPEECH_SPEED,
+    CLONE_SPEECH_SPEED_MAX,
+    CLONE_SPEECH_SPEED_MIN,
+)
 from src.enums.cloner import ClonerType
 from src.enums.language import Language
 from src.lib.cloner.assets import ensure_cloner_assets_downloaded
@@ -98,6 +103,12 @@ async def clone_voice(
     source_text: str = Form(..., min_length=1, description="Text to speak in the cloned voice"),
     language: Language = Form(..., description="english | hindi | arabic | other Indic slugs"),
     cloner_type: ClonerType | None = Form(default=None, description="Optional backend override"),
+    speed: float = Form(
+        default=CLONE_SPEECH_SPEED,
+        ge=CLONE_SPEECH_SPEED_MIN,
+        le=CLONE_SPEECH_SPEED_MAX,
+        description="Speaking rate (<1 slower, >1 faster)",
+    ),
 ) -> Response:
     """Clone ``source_text`` in the reference speaker's voice. Returns a WAV body."""
     audio_bytes = await reference_audio.read()
@@ -106,16 +117,18 @@ async def clone_voice(
 
     backend = resolve_cloner_type(language, cloner_type)
     logger.info(
-        "clone request language=%s backend=%s source_chars=%d",
+        "clone request language=%s backend=%s source_chars=%d speed=%.3f",
         language.value,
         backend.value,
         len(source_text),
+        speed,
     )
     request = CloneRequest(
         reference_audio=audio_bytes,
         reference_text=reference_text.strip(),
         source_text=source_text.strip(),
         language=language,
+        speed=speed,
     )
     try:
         result = await asyncio.to_thread(_clone_one, request, cloner_type)

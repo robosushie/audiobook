@@ -18,6 +18,7 @@ from src.services.api.routes.books import router as books_router
 from src.services.api.routes.events import router as events_router
 from src.services.api.routes.playbacks import router as playbacks_router
 from src.services.api.routes.references import router as references_router
+from src.services.api.routes.settings import router as settings_router
 from src.services.api.routes.stats import router as stats_router
 from src.services.api.routes.users import router as users_router
 from src.services.api.routes.voice import router as voice_router
@@ -69,6 +70,11 @@ app.include_router(
 )
 app.include_router(
     users_router,
+    prefix="/api",
+    dependencies=[Depends(admin_auth)],
+)
+app.include_router(
+    settings_router,
     prefix="/api",
     dependencies=[Depends(admin_auth)],
 )

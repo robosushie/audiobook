@@ -58,10 +58,11 @@ def clone_speech(
     """Run voice cloning and return synthesized audio."""
     backend = resolve_cloner_type(request.language, cloner_type)
     logger.info(
-        "clone_speech backend=%s language=%s source_chars=%d ref_chars=%d",
+        "clone_speech backend=%s language=%s source_chars=%d ref_chars=%d speed=%.3f",
         backend.value,
         request.language.value,
         len(request.source_text),
         len(request.reference_text),
+        request.speed,
     )
     return create_cloner(backend).clone(request)

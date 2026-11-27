@@ -18,6 +18,7 @@ from src.lib.error import (
     VOICE_AUDIO_NOT_READY,
     VOICE_PROFILE_NOT_FOUND,
 )
+from src.lib.feature.speech_speed.service import get_speech_speed
 from src.lib.feature.sse.notify import publish_audiobook_row
 from src.lib.module.jobs.db import job_session
 from src.lib.module.jobs.errors import NonRetriableError
@@ -52,6 +53,7 @@ class _AudiobookJobWork:
     reference: Reference
     book: Book
     cloner_type: ClonerType | None
+    speed: float
     book_title: str | None
     book_cover_url: str | None
 
@@ -64,6 +66,7 @@ def _generate_audiobook_sync(
     audiobook_id: UUID,
     user_id: UUID,
     cloner_type: ClonerType | None,
+    speed: float,
 ) -> tuple[str, float]:
     """Load processed voice audio, clone book text, upload to AUDIOBOOK_BUCKET."""
     if voice.status is not VoiceProfileStatus.READY:
@@ -74,11 +77,12 @@ def _generate_audiobook_sync(
         raise ValueError(BOOK_CONTENT_URL_MISSING)
 
     logger.info(
-        "audiobook sync pipeline audiobook_id=%s book_id=%s voice_id=%s cloner=%s",
+        "audiobook sync pipeline audiobook_id=%s book_id=%s voice_id=%s cloner=%s speed=%.3f",
         audiobook_id,
         book.id,
         voice.id,
         (cloner_type or cloner_for_language(reference.language)).value,
+        speed,
     )
 
     logger.info("downloading reference voice audio")
@@ -98,6 +102,7 @@ def _generate_audiobook_sync(
         source_text=book_text,
         language=reference.language,
         cloner_type=cloner_type,
+        speed=speed,
     )
     logger.info(
         "speech synthesis complete duration=%.2fs output_bytes=%d",
@@ -207,6 +212,13 @@ async def _claim_audiobook_job(
                 audiobook.status.value,
             )
 
+        speed = await get_speech_speed(session, reference.language)
+        logger.info(
+            "audiobook speech speed language=%s speed=%.3f",
+            reference.language.value,
+            speed,
+        )
+
         return _AudiobookJobWork(
             audiobook_id=audiobook.id,
             user_id=audiobook.user_id,
@@ -214,6 +226,7 @@ async def _claim_audiobook_job(
             reference=reference,
             book=book,
             cloner_type=cloner_type,
+            speed=speed,
             book_title=book.title,
             book_cover_url=book.cover_url,
         )
@@ -271,7 +284,10 @@ async def run_audiobook_generation_job(
     cloner_type: ClonerType | None = None,
 ) -> Audiobook:
     """Clone and upload for a queued audiobook (Redis worker)."""
-    claimed = await _claim_audiobook_job(audiobook_id, cloner_type=cloner_type)
+    claimed = await _claim_audiobook_job(
+        audiobook_id,
+        cloner_type=cloner_type,
+    )
     if isinstance(claimed, Audiobook):
         logger.info(
             "audiobook job skipped audiobook_id=%s status=%s",
@@ -290,6 +306,7 @@ async def run_audiobook_generation_job(
             audiobook_id=work.audiobook_id,
             user_id=work.user_id,
             cloner_type=work.cloner_type,
+            speed=work.speed,
         )
     except Exception:
         logger.exception(

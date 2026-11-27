@@ -154,7 +154,7 @@ export function SimulateAudiobookPage() {
 
       <PageHeader
         title="Simulate audiobook"
-        subtitle="Queue clone + upload for a book using a ready voice profile"
+        subtitle="Queue clone + upload for a book using a ready voice profile. Speech speed comes from Settings."
       />
 
       <form

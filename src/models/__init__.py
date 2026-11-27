@@ -8,6 +8,7 @@ from src.models.content.reference import Reference
 from src.models.content.review import Review
 from src.models.content.voice import Voice
 from src.models.player.playback import Playback
+from src.models.settings.speech_speed import SpeechSpeed
 from src.models.user.user import User
 
 __all__ = [
@@ -16,6 +17,7 @@ __all__ = [
     "Playback",
     "Reference",
     "Review",
+    "SpeechSpeed",
     "User",
     "Voice",
 ]

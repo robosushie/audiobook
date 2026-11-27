@@ -11,6 +11,7 @@ import re
 import tempfile
 from pathlib import Path
 
+import librosa
 import numpy as np
 import soundfile as sf
 import torch
@@ -187,6 +188,9 @@ class ChatterboxCloner(VoiceCloner):
                     waves.append(wave)
                     logger.info("Chatterbox chunk %d/%d samples=%d", index + 1, len(chunks), wave.size)
                 combined = np.concatenate(waves) if len(waves) > 1 else waves[0]
+                if abs(request.speed - 1.0) > 1e-3:
+                    logger.info("Chatterbox time-stretch speed=%.3f", request.speed)
+                    combined = librosa.effects.time_stretch(combined, rate=request.speed)
             except Exception as exc:
                 logger.exception("Chatterbox synthesis failed")
                 raise RuntimeError(

@@ -236,6 +236,7 @@ class IndicF5Cloner(VoiceCloner):
                         model_obj=model,
                         vocoder=vocoder,
                         mel_spec_type=INDICF5_MEL_SPEC_TYPE,
+                        speed=request.speed,
                         device=_device(),
                     )
                 finally:
